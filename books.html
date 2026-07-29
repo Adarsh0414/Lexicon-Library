@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Books — Lexicon Library</title>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<link rel="shortcut icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand" id="brand-slot"></div>
+    <nav class="side-nav" id="nav-slot"></nav>
+    <div class="sidebar-user" id="sidebar-user-slot"></div>
+</aside>
+
+<div class="main-wrap">
+    <header class="topbar">
+        <div>
+            <h1>Books</h1>
+            <div class="sub">View, add, edit, and manage the library's book collection</div>
+        </div>
+        <div style="font-size:13px; color: var(--muted);" id="topbar-date"></div>
+    </header>
+
+    <main>
+        <div class="section-head">
+            <h2>Books</h2>
+            <div class="toolbar">
+                <div class="search-box" id="search-icon-slot"><input type="text" id="book-search" placeholder="Search title or author"></div>
+                <select class="filter-select" id="book-genre-filter"><option value="">All genres</option></select>
+                <button class="btn btn-forest" id="add-book-btn" onclick="openBookModal()">Add book</button>
+            </div>
+        </div>
+        <div class="table-panel">
+            <table>
+                <thead><tr><th>Title</th><th>Author</th><th>Genre</th><th>ISBN</th><th>Status</th><th></th></tr></thead>
+                <tbody id="books-tbody"></tbody>
+            </table>
+            <div class="empty-state" id="books-empty" style="display:none;">No books match your search.</div>
+        </div>
+    </main>
+</div>
+
+<!-- ============ ADD / EDIT BOOK MODAL ============ -->
+<div class="modal-overlay" id="book-modal">
+    <div class="modal">
+        <h3 id="book-modal-title">Add a book</h3>
+        <div class="field"><label>Title</label><input type="text" id="f-title" placeholder="The Alchemist"></div>
+        <div class="field"><label>Author</label><input type="text" id="f-author" placeholder="Paulo Coelho"></div>
+        <div class="field"><label>Genre</label>
+            <select id="f-genre"></select>
+        </div>
+        <div class="field"><label>ISBN</label><input type="text" id="f-isbn" placeholder="978-0-000-00000-0"></div>
+        <div class="modal-actions">
+            <button class="btn btn-outline" onclick="closeModal('book-modal')">Cancel</button>
+            <button class="btn btn-forest" id="book-save-btn" onclick="saveBook()">Save book</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script>guardPage();</script>
+<script src="js/nav.js"></script>
+<script src="js/books.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+js/config.js
+# Real Brevo proxy settings — never commit/push these.
+
+# In case you ever add a real .env file for other tooling
+.env
+.env.local
+.env.*.local
+worker/.wrangler/

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Verify Code — Lexicon Library</title>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<link rel="shortcut icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="auth-page">
+    <div class="auth-topbar" id="brand-slot"></div>
+
+    <div>
+        <div class="auth-card">
+            <div class="auth-card-head">
+                <div class="badge-icon" id="head-icon"></div>
+                <h1 id="otp-title">Verify Your Email</h1>
+                <div class="auth-subtitle" id="sent-to">Code sent</div>
+            </div>
+
+            <div class="auth-card-body">
+                <div class="auth-error" id="otp-error"></div>
+
+                <div class="otp-inputs" id="otp-inputs">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                    <input type="text" maxlength="1" inputmode="numeric">
+                </div>
+                <div class="otp-meta" id="otp-timer">Code expires in 5:00</div>
+
+                <button class="auth-btn" id="verify-btn" onclick="handleVerify()"></button>
+
+                <div class="auth-footer-link">
+                    <button class="otp-resend" id="resend-btn" onclick="handleResend()" disabled></button>
+                    &nbsp;·&nbsp;
+                    <a href="login.html" id="back-link" title="Return to the previous screen without verifying"></a>
+                </div>
+            </div>
+        </div>
+        <div class="page-footer">&copy; 2026 - Lexicon Library</div>
+    </div>
+</div>
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+    document.getElementById('brand-slot').innerHTML = icon('books') + ' Lexicon Library';
+    document.getElementById('head-icon').innerHTML = icon('mail');
+    document.getElementById('verify-btn').innerHTML = icon('shield') + ' Verify &amp; continue';
+    document.getElementById('resend-btn').innerHTML = icon('refresh') + ' Resend code';
+
+    const pending = getPendingOtp();
+    if (!pending) {
+        window.location.href = 'login.html';
+    }
+
+    // Adapt the heading + "back" link to whichever screen sent the user
+    // here (signup vs login), so the arrow's destination is obvious.
+    const isSignup = pending && pending.purpose === 'signup';
+    document.getElementById('otp-title').textContent = isSignup ? 'Verify Your Email' : 'Two-Factor Verification';
+    const backLink = document.getElementById('back-link');
+    backLink.href = isSignup ? 'signup.html' : 'login.html';
+    backLink.innerHTML = icon('arrowLeft') + (isSignup ? ' Back to sign up' : ' Back to login');
+
+    document.getElementById('sent-to').textContent = 'Sent to ' + (pending ? pending.email : '');
+
+    // ---- OTP input box behavior: auto-advance, backspace, paste ----
+    const inputs = Array.from(document.querySelectorAll('#otp-inputs input'));
+    inputs[0] && inputs[0].focus();
+    inputs.forEach((input, idx) => {
+        input.addEventListener('input', () => {
+            input.value = input.value.replace(/[^0-9]/g, '');
+            if (input.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+        });
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Backspace' && !input.value && idx > 0) inputs[idx - 1].focus();
+            if (e.key === 'Enter') handleVerify();
+        });
+        input.addEventListener('paste', e => {
+            const text = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '');
+            if (text.length) {
+                e.preventDefault();
+                text.split('').slice(0, inputs.length).forEach((ch, i) => { inputs[i].value = ch; });
+                inputs[Math.min(text.length, inputs.length) - 1].focus();
+            }
+        });
+    });
+
+    function showError(message) {
+        const el = document.getElementById('otp-error');
+        el.innerHTML = icon('alert') + ' <span>' + message + '</span>';
+        el.classList.add('show');
+    }
+    function clearError() {
+        document.getElementById('otp-error').classList.remove('show');
+    }
+
+    function handleVerify() {
+        clearError();
+        const code = inputs.map(i => i.value).join('');
+        if (code.length < 6) { showError('Please enter all 6 digits.'); return; }
+        const result = verifyOtp(code);
+        if (!result.ok) { showError(result.reason); return; }
+        sessionStorage.removeItem('lms-otp-context');
+        window.location.href = 'index.html';
+    }
+
+    function handleResend() {
+        if (!pending) return;
+        const resendBtn = document.getElementById('resend-btn');
+        resendBtn.disabled = true;
+        requestOtp(pending.email, pending.purpose).then(result => {
+            sessionStorage.setItem('lms-otp-context', JSON.stringify(result));
+            inputs.forEach(i => i.value = '');
+            inputs[0].focus();
+            clearError();
+            startTimers();
+        }).catch(() => {
+            resendBtn.disabled = false;
+            showOtpFailedPopup();
+        });
+    }
+
+    // ---- Countdown timers: OTP expiry + resend cooldown ----
+    function startTimers() {
+        const data = getPendingOtp();
+        const resendBtn = document.getElementById('resend-btn');
+        const timerEl = document.getElementById('otp-timer');
+        resendBtn.disabled = true;
+
+        const tick = setInterval(() => {
+            const now = Date.now();
+            const remaining = Math.max(0, data.expiresAt - now);
+            const mins = Math.floor(remaining / 60000);
+            const secs = Math.floor((remaining % 60000) / 1000);
+            timerEl.textContent = remaining > 0
+                ? `Code expires in ${mins}:${String(secs).padStart(2, '0')}`
+                : 'Your code has expired — request a new one.';
+
+            if (now >= data.resendAvailableAt) {
+                resendBtn.disabled = false;
+            }
+            if (remaining <= 0) clearInterval(tick);
+        }, 500);
+    }
+    startTimers();
+</script>
+</body>
+</html>

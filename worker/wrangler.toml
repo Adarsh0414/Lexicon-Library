@@ -1,0 +1,8 @@
+name = "lexicon-otp-worker"
+main = "otp-worker.js"
+compatibility_date = "2025-01-01"
+
+# Secrets (never put real values here — set them with `wrangler secret put`):
+#   wrangler secret put BREVO_API_KEY
+#   wrangler secret put SENDER_EMAIL
+#   wrangler secret put PROXY_SECRET   (optional but recommended)

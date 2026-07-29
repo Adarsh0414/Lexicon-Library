@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard — Lexicon Library</title>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<link rel="shortcut icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/chart.umd.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand" id="brand-slot"></div>
+    <nav class="side-nav" id="nav-slot"></nav>
+    <div class="sidebar-user" id="sidebar-user-slot"></div>
+</aside>
+
+<div class="main-wrap">
+
+    <section class="hero">
+        <div class="hero-status"><span class="dot"></span> System online · All services operational</div>
+        <h1>Welcome to the Digital Library</h1>
+        <p>Discover, borrow and manage your library's collection with a modern, secure management system.</p>
+        <a href="books.html" class="btn-hero">Explore Library</a>
+    </section>
+
+    <div class="hero-stats">
+        <div class="glass-stat"><div class="icon" style="background:#E4EEEC; color:var(--forest);" id="icon-total"></div><div class="num" id="stat-total">0</div><div class="label">Total books</div></div>
+        <div class="glass-stat"><div class="icon" style="background:#E4EEF4; color:var(--blue);" id="icon-available"></div><div class="num" id="stat-available">0</div><div class="label">Available</div></div>
+        <div class="glass-stat"><div class="icon" style="background:#FCEFDC; color:var(--gold-dark);" id="icon-borrowed"></div><div class="num" id="stat-borrowed">0</div><div class="label">Currently borrowed</div></div>
+        <div class="glass-stat"><div class="icon" style="background:#FBE4E1; color:var(--red);" id="icon-overdue"></div><div class="num" id="stat-overdue">0</div><div class="label">Overdue</div></div>
+    </div>
+
+    <main style="padding-top:0;">
+        <div class="dash-section-title">Analytics overview</div>
+        <div class="panel-grid">
+            <div class="panel">
+                <h3>Books by genre</h3>
+                <div class="panel-sub">Distribution of your collection across genres</div>
+                <div class="chart-box"><canvas id="chart-genre"></canvas></div>
+            </div>
+            <div class="panel">
+                <h3>Book status</h3>
+                <div class="panel-sub">Available vs. currently borrowed</div>
+                <div class="chart-box"><canvas id="chart-status"></canvas></div>
+            </div>
+        </div>
+
+        <div class="panel-grid two-col">
+            <div class="panel">
+                <h3>Borrow trend</h3>
+                <div class="panel-sub">Books borrowed per month</div>
+                <div class="chart-box"><canvas id="chart-trend"></canvas></div>
+            </div>
+            <div class="panel">
+                <h3>Recent activity</h3>
+                <div class="panel-sub">Latest borrow &amp; return events</div>
+                <ul class="activity-list" id="activity-list"></ul>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script>guardPage();</script>
+<script src="js/nav.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

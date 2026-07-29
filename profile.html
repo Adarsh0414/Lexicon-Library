@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Profile — Lexicon Library</title>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<link rel="shortcut icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand" id="brand-slot"></div>
+    <nav class="side-nav" id="nav-slot"></nav>
+    <div class="sidebar-user" id="sidebar-user-slot"></div>
+</aside>
+
+<div class="main-wrap">
+    <header class="topbar">
+        <div>
+            <h1>My Profile</h1>
+            <div class="sub">View and update your account details</div>
+        </div>
+        <div style="font-size:13px; color: var(--muted);" id="topbar-date"></div>
+    </header>
+
+    <main>
+        <div class="profile-grid">
+            <div class="panel profile-card">
+                <div class="profile-avatar-lg" id="profile-avatar"></div>
+                <h3 id="profile-card-name">—</h3>
+                <div class="profile-email" id="profile-card-email">—</div>
+                <span class="badge badge-available" id="profile-card-role">Member</span>
+                <div class="profile-meta">
+                    <div class="profile-meta-row" id="profile-meta-joined"></div>
+                    <div class="profile-meta-row" id="profile-meta-phone"></div>
+                </div>
+            </div>
+
+            <div class="panel profile-form">
+                <h3>Account details</h3>
+                <div class="panel-sub">Your email is used to sign in, so it can't be changed here.</div>
+
+                <div class="field">
+                    <label id="f-name-label">Full name</label>
+                    <input type="text" id="f-name" placeholder="Name">
+                </div>
+                <div class="field">
+                    <label id="f-email-label">Email address</label>
+                    <input type="email" id="f-email" disabled>
+                </div>
+                <div class="field">
+                    <label id="f-phone-label">Phone number (optional)</label>
+                    <input type="tel" id="f-phone" placeholder="Mobile number">
+                </div>
+
+                <div class="profile-form-actions">
+                    <button class="btn btn-outline" onclick="logout()" id="profile-logout-btn"></button>
+                    <button class="btn btn-forest" id="profile-save-btn" onclick="saveProfile()"></button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script>guardPage();</script>
+<script src="js/nav.js"></script>
+<script>
+    document.getElementById('f-name-label').innerHTML = icon('user') + ' Full name';
+    document.getElementById('f-email-label').innerHTML = icon('mail') + ' Email address';
+    document.getElementById('f-phone-label').innerHTML = icon('phone') + ' Phone number (optional)';
+    document.getElementById('profile-save-btn').innerHTML = icon('check') + ' Save changes';
+    document.getElementById('profile-logout-btn').innerHTML = icon('logout') + ' Log out';
+
+    let currentUser = null;
+
+    function loadProfile() {
+        const email = currentUserEmail();
+        currentUser = Store.findUserByEmail(email);
+        if (!currentUser) {
+            // Session refers to an email with no matching account record
+            // (e.g. storage was cleared) — safest is to sign in again.
+            logout();
+            return;
+        }
+
+        const initial = currentUser.name ? currentUser.name.charAt(0).toUpperCase() : '?';
+        document.getElementById('profile-avatar').textContent = initial;
+        document.getElementById('profile-card-name').textContent = currentUser.name;
+        document.getElementById('profile-card-email').textContent = currentUser.email;
+        document.getElementById('profile-card-role').textContent = currentUser.role;
+        document.getElementById('profile-meta-joined').innerHTML = icon('calendar') + ' Member since ' + currentUser.joinedAt;
+        document.getElementById('profile-meta-phone').innerHTML = icon('phone') + ' ' + (currentUser.phone || 'No phone number on file');
+
+        document.getElementById('f-name').value = currentUser.name;
+        document.getElementById('f-email').value = currentUser.email;
+        document.getElementById('f-phone').value = currentUser.phone || '';
+    }
+
+    function saveProfile() {
+        const name = document.getElementById('f-name').value.trim();
+        const phone = document.getElementById('f-phone').value.trim();
+
+        if (!name) { showToast('Full name cannot be empty.', 'danger'); return; }
+
+        Store.updateUser(currentUser.email, { name, phone });
+        loadProfile();
+        renderNav();
+        showToast('Profile updated.');
+    }
+
+    loadProfile();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reports — Lexicon Library</title>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<link rel="shortcut icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/chart.umd.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand" id="brand-slot"></div>
+    <nav class="side-nav" id="nav-slot"></nav>
+    <div class="sidebar-user" id="sidebar-user-slot"></div>
+</aside>
+
+<div class="main-wrap">
+    <header class="topbar">
+        <div>
+            <h1>Reports</h1>
+            <div class="sub">Deeper insight into borrowing patterns</div>
+        </div>
+        <div style="font-size:13px; color: var(--muted);" id="topbar-date"></div>
+    </header>
+
+    <main>
+        <div class="panel-grid two-col">
+            <div class="panel">
+                <h3>Top borrowed books</h3>
+                <div class="panel-sub">Books with the most borrow records</div>
+                <div class="chart-box tall"><canvas id="chart-top-books"></canvas></div>
+            </div>
+            <div class="panel">
+                <h3>Record status breakdown</h3>
+                <div class="panel-sub">Borrowed vs. returned vs. overdue</div>
+                <div class="chart-box tall"><canvas id="chart-record-status"></canvas></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Genre popularity</h3>
+            <div class="panel-sub">Number of times books from each genre were borrowed</div>
+            <div class="chart-box tall"><canvas id="chart-genre-popularity"></canvas></div>
+        </div>
+    </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script>guardPage();</script>
+<script src="js/nav.js"></script>
+<script src="js/reports.js"></script>
+</body>
+</html>

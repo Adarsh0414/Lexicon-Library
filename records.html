@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Borrow Records — Lexicon Library</title>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<link rel="shortcut icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand" id="brand-slot"></div>
+    <nav class="side-nav" id="nav-slot"></nav>
+    <div class="sidebar-user" id="sidebar-user-slot"></div>
+</aside>
+
+<div class="main-wrap">
+    <header class="topbar">
+        <div>
+            <h1>Borrow Records</h1>
+            <div class="sub">Track book borrowing and return transactions</div>
+        </div>
+        <div style="font-size:13px; color: var(--muted);" id="topbar-date"></div>
+    </header>
+
+    <main>
+        <div class="section-head">
+            <h2>Borrow Records</h2>
+            <div class="toolbar">
+                <div class="search-box" id="search-icon-slot"><input type="text" id="record-search" placeholder="Search book or borrower"></div>
+                <select class="filter-select" id="record-status-filter">
+                    <option value="">All statuses</option>
+                    <option value="borrowed">Borrowed</option>
+                    <option value="overdue">Overdue</option>
+                    <option value="returned">Returned</option>
+                </select>
+                <button class="btn btn-forest" id="add-record-btn" onclick="openRecordModal()">New record</button>
+            </div>
+        </div>
+        <div class="table-panel">
+            <table>
+                <thead><tr><th>Book</th><th>Borrower</th><th>Borrow date</th><th>Due date</th><th>Status</th><th></th></tr></thead>
+                <tbody id="records-tbody"></tbody>
+            </table>
+            <div class="empty-state" id="records-empty" style="display:none;">No borrow records match your search.</div>
+        </div>
+    </main>
+</div>
+
+<!-- ============ ADD / EDIT RECORD MODAL ============ -->
+<div class="modal-overlay" id="record-modal">
+    <div class="modal">
+        <h3 id="record-modal-title">New borrow record</h3>
+        <div class="field"><label>Book</label><select id="r-book"></select></div>
+        <div class="field"><label>Borrower name</label><input type="text" id="r-borrower" placeholder="Priya Sharma"></div>
+        <div class="field"><label>Borrow date</label><input type="date" id="r-borrowdate"></div>
+        <div class="field"><label>Due date</label><input type="date" id="r-duedate"></div>
+        <div class="modal-actions">
+            <button class="btn btn-outline" onclick="closeModal('record-modal')">Cancel</button>
+            <button class="btn btn-forest" id="record-save-btn" onclick="saveRecord()">Save record</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script>guardPage();</script>
+<script src="js/nav.js"></script>
+<script src="js/records.js"></script>
+</body>
+</html>
