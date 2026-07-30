@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>if(localStorage.getItem('lms-theme')==='dark')document.documentElement.classList.add('dark');</script>
 <title>Borrow Records — Lexicon Library</title>
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -38,12 +39,21 @@
                     <option value="overdue">Overdue</option>
                     <option value="returned">Returned</option>
                 </select>
+                <button class="btn btn-outline" id="export-records-btn"></button>
                 <button class="btn btn-forest" id="add-record-btn" onclick="openRecordModal()">New record</button>
             </div>
         </div>
+
+        <div class="bulk-bar" id="bulk-bar">
+            <span><span class="count" id="bulk-count">0</span> selected</span>
+            <button class="btn btn-outline" id="bulk-clear-btn">Clear</button>
+            <button class="btn btn-forest" id="bulk-return-btn">Mark as returned</button>
+            <button class="btn btn-forest" id="bulk-delete-btn" style="background:var(--red);">Delete selected</button>
+        </div>
+
         <div class="table-panel">
             <table>
-                <thead><tr><th>Book</th><th>Borrower</th><th>Borrow date</th><th>Due date</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th class="checkbox-col"><input type="checkbox" id="records-select-all"></th><th>Book</th><th>Borrower</th><th>Borrow date</th><th>Due date</th><th>Status</th><th></th></tr></thead>
                 <tbody id="records-tbody"></tbody>
             </table>
             <div class="empty-state" id="records-empty" style="display:none;">No borrow records match your search.</div>
@@ -68,11 +78,20 @@
 
 <div id="toast-container"></div>
 
+<div id="print-receipt">
+    <div class="receipt-head">
+        <h2>Lexicon Library — Borrow Receipt</h2>
+        <div id="receipt-date"></div>
+    </div>
+    <div id="receipt-body"></div>
+</div>
+
 <script src="js/icons.js"></script>
 <script src="js/data.js"></script>
 <script src="js/auth.js"></script>
 <script>guardPage();</script>
 <script src="js/nav.js"></script>
+<script src="js/enhance.js"></script>
 <script src="js/records.js"></script>
 </body>
 </html>

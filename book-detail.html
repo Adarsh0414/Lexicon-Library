@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>if(localStorage.getItem('lms-theme')==='dark')document.documentElement.classList.add('dark');</script>
+<title>Book — Lexicon Library</title>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<link rel="shortcut icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand" id="brand-slot"></div>
+    <nav class="side-nav" id="nav-slot"></nav>
+    <div class="sidebar-user" id="sidebar-user-slot"></div>
+</aside>
+
+<div class="main-wrap">
+    <header class="topbar">
+        <div>
+            <h1 id="topbar-title">Book details</h1>
+            <div class="sub">Full details, rating and borrow history</div>
+        </div>
+        <div style="font-size:13px; color: var(--muted);" id="topbar-date"></div>
+    </header>
+
+    <main id="detail-main">
+        <a class="back-link" href="books.html" id="back-link"></a>
+        <div id="detail-content"></div>
+    </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script>guardPage();</script>
+<script src="js/nav.js"></script>
+<script src="js/enhance.js"></script>
+<script src="js/book-detail.js"></script>
+</body>
+</html>

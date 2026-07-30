@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>if(localStorage.getItem('lms-theme')==='dark')document.documentElement.classList.add('dark');</script>
 <title>Books — Lexicon Library</title>
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -33,16 +34,29 @@
             <div class="toolbar">
                 <div class="search-box" id="search-icon-slot"><input type="text" id="book-search" placeholder="Search title or author"></div>
                 <select class="filter-select" id="book-genre-filter"><option value="">All genres</option></select>
+                <div class="view-toggle" id="view-toggle">
+                    <button id="view-table-btn" class="active" title="Table view"></button>
+                    <button id="view-grid-btn" title="Grid view"></button>
+                </div>
                 <button class="btn btn-forest" id="add-book-btn" onclick="openBookModal()">Add book</button>
             </div>
         </div>
-        <div class="table-panel">
+
+        <div class="bulk-bar" id="bulk-bar">
+            <span><span class="count" id="bulk-count">0</span> selected</span>
+            <button class="btn btn-outline" id="bulk-clear-btn">Clear</button>
+            <button class="btn btn-forest" id="bulk-delete-btn" style="background:var(--red);">Delete selected</button>
+        </div>
+
+        <div class="table-panel" id="books-table-view">
             <table>
-                <thead><tr><th>Title</th><th>Author</th><th>Genre</th><th>ISBN</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th class="checkbox-col"><input type="checkbox" id="books-select-all"></th><th>Title</th><th>Author</th><th>Genre</th><th>Rating</th><th>Status</th><th></th></tr></thead>
                 <tbody id="books-tbody"></tbody>
             </table>
             <div class="empty-state" id="books-empty" style="display:none;">No books match your search.</div>
         </div>
+
+        <div class="book-grid" id="books-grid-view" style="display:none;"></div>
     </main>
 </div>
 
@@ -56,6 +70,8 @@
             <select id="f-genre"></select>
         </div>
         <div class="field"><label>ISBN</label><input type="text" id="f-isbn" placeholder="978-0-000-00000-0"></div>
+        <div class="field"><label>Cover image URL <span style="text-transform:none; font-weight:400;">(optional — leave blank to use the ISBN's cover automatically)</span></label><input type="url" id="f-cover" placeholder="https://…"></div>
+        <div class="cover-preview-row" id="cover-preview-row"></div>
         <div class="modal-actions">
             <button class="btn btn-outline" onclick="closeModal('book-modal')">Cancel</button>
             <button class="btn btn-forest" id="book-save-btn" onclick="saveBook()">Save book</button>
@@ -70,6 +86,7 @@
 <script src="js/auth.js"></script>
 <script>guardPage();</script>
 <script src="js/nav.js"></script>
+<script src="js/enhance.js"></script>
 <script src="js/books.js"></script>
 </body>
 </html>

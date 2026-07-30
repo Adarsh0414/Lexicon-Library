@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>if(localStorage.getItem('lms-theme')==='dark')document.documentElement.classList.add('dark');</script>
 <title>My Profile — Lexicon Library</title>
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -63,6 +64,19 @@
                 </div>
             </div>
         </div>
+
+        <div class="panel-grid two-col" style="margin-top:20px;">
+            <div class="panel">
+                <h3>Reading stats</h3>
+                <div class="panel-sub" id="reading-stats-sub">Books you've returned, based on your member name</div>
+                <div class="badge-tiles" id="badge-tiles"></div>
+            </div>
+            <div class="panel">
+                <h3>My reservations</h3>
+                <div class="panel-sub">Books you've reserved that are currently borrowed</div>
+                <div id="reservations-list"></div>
+            </div>
+        </div>
     </main>
 </div>
 
@@ -73,6 +87,7 @@
 <script src="js/auth.js"></script>
 <script>guardPage();</script>
 <script src="js/nav.js"></script>
+<script src="js/enhance.js"></script>
 <script>
     document.getElementById('f-name-label').innerHTML = icon('user') + ' Full name';
     document.getElementById('f-email-label').innerHTML = icon('mail') + ' Email address';
@@ -103,6 +118,48 @@
         document.getElementById('f-name').value = currentUser.name;
         document.getElementById('f-email').value = currentUser.email;
         document.getElementById('f-phone').value = currentUser.phone || '';
+
+        renderReadingStats();
+        renderReservations();
+    }
+
+    const BADGE_TIERS = [
+        { key: 'bronze', name: 'Bookworm', need: 1 },
+        { key: 'silver', name: 'Page Turner', need: 5 },
+        { key: 'gold', name: 'Library Legend', need: 10 }
+    ];
+
+    function renderReadingStats() {
+        const records = Store.syncOverdueStatus();
+        const mine = records.filter(r => r.borrower.trim().toLowerCase() === (currentUser.name || '').trim().toLowerCase());
+        const returned = mine.filter(r => r.status === 'returned').length;
+        document.getElementById('reading-stats-sub').textContent =
+            `${returned} book${returned === 1 ? '' : 's'} returned so far, matched by your member name`;
+        document.getElementById('badge-tiles').innerHTML = BADGE_TIERS.map(t => `
+            <div class="badge-tile${returned >= t.need ? ' earned' : ''}">
+                ${icon('award')}
+                <div class="name">${t.name}</div>
+                <div class="req">${t.need}+ returned</div>
+            </div>
+        `).join('');
+    }
+
+    function renderReservations() {
+        const reservedIds = Store.myReservations(currentUser.email);
+        const books = Store.getBooks();
+        const list = document.getElementById('reservations-list');
+        const reserved = reservedIds.map(id => books.find(b => b.id === id)).filter(Boolean);
+        if (!reserved.length) {
+            list.innerHTML = `<div class="empty-state">${icon('heart')}No active reservations. Reserve a borrowed book from its detail page.</div>`;
+            return;
+        }
+        list.innerHTML = reserved.map(b => {
+            return `<div class="reservation-row">
+                ${coverMarkup(b, 'mini-cover')}
+                <a href="book-detail.html?id=${b.id}">${b.title}</a>
+                ${b.status === 'available' ? '<span class="badge badge-available">Ready for pickup</span>' : badgeFor(b.status)}
+            </div>`;
+        }).join('');
     }
 
     function saveProfile() {

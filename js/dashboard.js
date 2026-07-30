@@ -17,7 +17,11 @@ function animateCount(el, target) {
 
 document.addEventListener('DOMContentLoaded', () => {
     const books = Store.getBooks();
-    const records = Store.getRecords();
+    const records = Store.syncOverdueStatus();
+    const dark = document.documentElement.classList.contains('dark');
+    const gridColor = dark ? 'rgba(255,255,255,0.08)' : '#EEEBE0';
+    const brand = dark ? '#2FA292' : '#0B3D3A'; // brighter teal in dark mode so it never blends into the panel
+    const panelColor = dark ? '#142520' : '#FFFFFF'; // arc border matches the card so slices stay cleanly separated
 
     // ---- stat card icons ----
     document.getElementById('icon-total').innerHTML = icon('books');
@@ -38,12 +42,12 @@ document.addEventListener('DOMContentLoaded', () => {
         type: 'bar',
         data: {
             labels: Object.keys(genreCounts),
-            datasets: [{ label: 'Books', data: Object.values(genreCounts), backgroundColor: '#0B3D3A', borderRadius: 5, maxBarThickness: 34 }]
+            datasets: [{ label: 'Books', data: Object.values(genreCounts), backgroundColor: brand, borderRadius: 5, maxBarThickness: 34 }]
         },
         options: {
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEEBE0' } }, x: { grid: { display: false } } }
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } }, x: { grid: { display: false } } }
         }
     });
 
@@ -52,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const borrowed = books.filter(b => b.status === 'borrowed').length;
     new Chart(document.getElementById('chart-status'), {
         type: 'pie',
-        data: { labels: ['Available', 'Borrowed'], datasets: [{ data: [available, borrowed], backgroundColor: ['#0B3D3A', '#D9A441'] }] },
+        data: { labels: ['Available', 'Borrowed'], datasets: [{ data: [available, borrowed], backgroundColor: [brand, '#D9A441'], borderColor: panelColor, borderWidth: 3 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
     });
 
@@ -74,13 +78,13 @@ document.addEventListener('DOMContentLoaded', () => {
             datasets: [{
                 label: 'Borrows', data: sortedMonths.map(m => monthCounts[m]),
                 borderColor: '#D9A441', backgroundColor: 'rgba(217,164,65,0.15)',
-                fill: true, tension: 0.35, pointBackgroundColor: '#0B3D3A', pointRadius: 4
+                fill: true, tension: 0.35, pointBackgroundColor: brand, pointRadius: 4
             }]
         },
         options: {
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEEBE0' } }, x: { grid: { display: false } } }
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } }, x: { grid: { display: false } } }
         }
     });
 

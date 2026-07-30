@@ -12,24 +12,47 @@ step required.
   6-digit one-time code sent to your inbox before you're let in
 - 📝 **Sign up** — new users create an account with just their name and
   email, then verify it with the same one-time code flow
-- 👤 **Profile page** — view and edit your name/phone, see your role and
-  member-since date, accessible from the sidebar
+- 👤 **Profile page** — view/edit your name+phone, see role and
+  member-since date, plus **reading-stat badges** (Bookworm / Page Turner
+  / Library Legend) and a **My Reservations** list
 - 📊 **Futuristic dashboard** — animated gradient hero, glassmorphic
   floating stat cards, live "system online" indicator, animated count-up
   numbers, and 3 live charts (bar / pie / line)
-- 📚 **Books** — searchable, filterable table with full **Add / Edit /
-  Delete**
+- 📚 **Books** — searchable, filterable **table or card/grid view** with
+  generated cover art, star ratings, full **Add / Edit / Delete**, and
+  **bulk select + bulk delete**
+- 📖 **Book detail pages** — cover, average rating, an auto-generated
+  blurb, full borrow history, and a **Reserve / wishlist** button for
+  books that are currently out
 - 🗂️ **Borrow Records** — searchable, filterable table with **Add / Edit /
-  Delete**, plus one-click "mark as returned"
+  Delete**, one-click "mark as returned", **bulk mark-returned/delete**,
+  **CSV export**, and a **printable borrow receipt** per record
 - 📈 **Reports** — top borrowed books, status breakdown (doughnut chart),
-  and genre popularity
+  genre popularity, and an **overdue fines calculator** (₹10/day) with
+  CSV export
+- 🌓 **Dark mode**, a **⌘K / Ctrl+K command palette** to jump anywhere or
+  search books instantly, a **notifications bell** (overdue items +
+  reservations ready for pickup), and a **`?` keyboard-shortcuts overlay**
+  — all available from a floating toolbar on every page
+- ⏰ Overdue status is recalculated against today's date on every page
+  load, so it never goes stale
 - 🔔 Toast notifications confirm every action
-- 🎨 Consistent glass/gradient design language across every page
+- 🎨 Consistent glass/gradient design language across every page, now
+  with a matching dark theme
 - 🔌 **Minimal external runtime dependencies** — Chart.js is bundled
   locally, icons are inline SVG, fonts use safe system stacks. The only
   network call the app ever makes is the *optional* real OTP email send,
   via a small Cloudflare Worker that proxies to Brevo (see below) —
   everything else works fully offline.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl/Cmd + K` | Open the command palette (search books, jump to any page) |
+| `Ctrl/Cmd + D` | Toggle dark mode |
+| `?` | Show the shortcuts overlay |
+| `Esc` | Close any open panel |
 
 ## Folder structure
 
@@ -38,22 +61,25 @@ lms-app/
 ├── login.html             Sign in: email only, then a code is emailed
 ├── signup.html            Create an account: name + email
 ├── otp.html               6-digit email verification code (shared by login + signup)
-├── profile.html           View/edit your name + phone, see role & join date
+├── profile.html           View/edit your name + phone, reading badges, reservations
 ├── index.html             Dashboard (futuristic hero + stats + charts)
-├── books.html             Books catalog (Add / Edit / Delete)
-├── records.html           Borrow records (Add / Edit / Delete / Return)
-├── reports.html           Analytics reports
+├── books.html             Books catalog — table/grid views, ratings, bulk actions
+├── book-detail.html       Single book: cover, rating, blurb, history, reserve
+├── records.html           Borrow records (Add / Edit / Delete / Return / bulk / CSV / print)
+├── reports.html           Analytics reports + overdue fines
 ├── css/
-│   └── style.css          All styling (design tokens at the top of the file)
+│   └── style.css          All styling incl. dark mode (design tokens at the top of the file)
 ├── js/
 │   ├── icons.js           Inline SVG icon set
-│   ├── data.js             Sample data, localStorage helpers, registered users
+│   ├── data.js             Sample data, localStorage helpers, ratings/reservations/fines
 │   ├── auth.js             Sign-up/login validation + OTP generation/verification/session
 │   ├── nav.js              Builds the sidebar nav + user badge on every page
+│   ├── enhance.js          Dark mode, command palette, notifications, shortcuts overlay
 │   ├── dashboard.js        Dashboard logic + charts + animated counters
-│   ├── books.js            Books page logic
-│   ├── records.js          Borrow records page logic
-│   └── reports.js          Reports page logic + charts
+│   ├── books.js            Books page logic (views, ratings, bulk actions)
+│   ├── book-detail.js      Book detail page logic
+│   ├── records.js          Borrow records page logic (bulk, CSV, print)
+│   └── reports.js          Reports page logic + charts + fines
 ├── assets/
 │   └── bookshelf-pattern.svg   Original decorative illustration (no stock photos)
 ├── vendor/
