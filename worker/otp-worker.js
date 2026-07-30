@@ -57,7 +57,7 @@ const ALLOWED_ORIGINS = [
 
 const SENDER_NAME = 'Lexicon Library';
 
-function emailHtml(passcode, time) {
+function emailHtml(name, passcode, time) {
     return `<div style="font-family: system-ui, sans-serif, Arial; font-size: 16px; background-color: #fff8f1">
   <div style="max-width: 600px; margin: auto; padding: 16px">
     <a style="text-decoration: none; outline: none" href="https://adarsh0414.github.io/Lexicon-Library/" target="_blank">
@@ -70,7 +70,8 @@ function emailHtml(passcode, time) {
     </a>
     <div style="font-family: system-ui, sans-serif, Arial; font-size: 14px">
 </div>
-    <p>Welcome to Lexicon Library! We're excited to have you with us.</p>
+    <p>Hello <strong>${name}</strong>,</p>
+    <p>Welcome to <strong>Lexicon Library</strong>! We're excited to have you with us.</p>
     <p>
       Your account has been successfully created, and you're now ready to explore all the great features we offer.
     </p>
@@ -197,8 +198,8 @@ export default {
             body: JSON.stringify({
                 sender: { name: SENDER_NAME, email: env.SENDER_EMAIL },
                 to: [{ email, name: name || email }],
-                subject: 'Your Lexicon Library verification code',
-                htmlContent: emailHtml(passcode, time)
+                subject: `Welcome to Lexicon Library, ${name || 'User'}!`,
+                htmlContent: emailHtml(name, passcode, time)
             })
         });
 
